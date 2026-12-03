@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1526"/>
+      <stop offset="100%" stop-color="#132542"/>
+    </linearGradient>
+    <linearGradient id="alertGrad" x1="336" y1="208" x2="336" y2="394" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="flameGrad" x1="336" y1="274" x2="336" y2="366" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#FFF7ED"/>
+    </linearGradient>
+    <clipPath id="mapClip">
+      <path d="M96 136L192 106L288 136L384 106V346L288 376L192 346L96 376V136Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- App Icon Dark Navy Base -->
+  <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
+  <rect x="10" y="10" width="492" height="492" rx="108" stroke="#1E3A5F" stroke-width="4"/>
+
+  <!-- Folded Topographic Map Panels -->
+  <g clip-path="url(#mapClip)">
+    <path d="M96 136L192 106V346L96 376V136Z" fill="#162E52"/>
+    <path d="M192 106L288 136V376L192 346V106Z" fill="#1D3E6E"/>
+    <path d="M288 136L384 106V346L288 376V136Z" fill="#122645"/>
+
+    <!-- Minimalist Topographic Contour Lines (Curvas de Nivel) -->
+    <path
+      d="M84 198C128 172 168 184 212 204C254 222 296 180 398 164"
+      stroke="#38BDF8"
+      stroke-width="9"
+      stroke-linecap="round"
+      opacity="0.9"
+    />
+    <path
+      d="M84 256C136 226 176 238 220 258C262 276 312 232 398 214"
+      stroke="#0EA5E9"
+      stroke-width="8"
+      stroke-linecap="round"
+      opacity="0.7"
+    />
+    <path
+      d="M84 314C132 288 178 298 228 318C270 334 316 294 398 274"
+      stroke="#38BDF8"
+      stroke-width="7"
+      stroke-linecap="round"
+      opacity="0.45"
+    />
+    <!-- Closed Elevation Peak Loop -->
+    <ellipse
+      cx="166"
+      cy="168"
+      rx="38"
+      ry="20"
+      transform="rotate(-14 166 168)"
+      stroke="#7DD3FC"
+      stroke-width="7"
+      opacity="0.75"
+    />
+
+    <!-- Subtle Map Fold Creases -->
+    <path d="M192 106V346M288 136V376" stroke="#0B1526" stroke-width="6" opacity="0.55"/>
+  </g>
+
+  <!-- Crisp Map Outline -->
+  <path
+    d="M96 136L192 106L288 136L384 106V346L288 376L192 346L96 376V136Z"
+    stroke="#38BDF8"
+    stroke-width="10"
+    stroke-linejoin="round"
+  />
+
+  <!-- Knockout Halo for Wildfire Alert Triangle -->
+  <path
+    d="M321 214C328 202 344 202 351 214L435 362C442 374 433 388 420 388H252C239 388 230 374 237 362L321 214Z"
+    fill="#0B1526"
+    stroke="#0B1526"
+    stroke-width="26"
+    stroke-linejoin="round"
+  />
+
+  <!-- Wildfire Alert Warning Triangle -->
+  <path
+    d="M321 214C328 202 344 202 351 214L435 362C442 374 433 388 420 388H252C239 388 230 374 237 362L321 214Z"
+    fill="url(#alertGrad)"
+  />
+
+  <!-- Minimalist Wildfire Flame Inside Alert Triangle -->
+  <path
+    d="M339 266C339 266 371 294 371 327C371 350 355 366 336 366C317 366 301 350 301 327C301 308 313 295 325 284C323 297 328 304 334 304C341 304 344 290 339 266Z"
+    fill="url(#flameGrad)"
+  />
+  <path
+    d="M336 318C344 326 348 334 348 343C348 353 342 359 336 359C330 359 324 353 324 343C324 335 329 327 336 318Z"
+    fill="#F97316"
+  />
+</svg>

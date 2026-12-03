@@ -1,0 +1,10 @@
+{
+  "name": "Remix GIRD Tomé–Menque · Gestión de Riesgos y Emergencias",
+  "description": "Sistema integral de alerta temprana, mapa de riesgos ZAIT/IUF, zonas seguras y de abastecimiento, meteorología en tiempo real y guías offline para Tomé y Menque, Región del Biobío, Chile.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

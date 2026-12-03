@@ -1,0 +1,339 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-sans: "Public Sans", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  html.large-text {
+    font-size: 18px;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+    transition:
+      transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  button:not(:disabled):active:not(.no-press) {
+    transform: scale(0.98);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+}
+
+/* High contrast accessibility mode */
+html.high-contrast body {
+  background-color: #ffffff;
+  color: #000000;
+}
+html.dark.high-contrast body {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+/* Leaflet map container adjustments for dual-theme & z-index control */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 10;
+}
+
+.dark .leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.06) saturate(0.88);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  padding: 2px;
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Smooth compositor-only entrance transitions for dynamic dashboard views & expanded sections */
+@keyframes girdPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gird-panel-enter {
+  animation: girdPanelEnter 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes girdLiveFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 6px rgba(14, 165, 233, 0);
+  }
+}
+
+.gird-live-flash {
+  animation: girdLiveFlash 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gird-meter-bar {
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].gird-range-slider {
+  accent-color: #ea580c;
+  cursor: pointer;
+}
+
+/* Pulsating & directional-flow evacuation routes in Leaflet */
+@keyframes girdEvacPulse {
+  0%, 100% {
+    stroke-opacity: 0.22;
+    stroke-width: 9px;
+  }
+  50% {
+    stroke-opacity: 0.72;
+    stroke-width: 16px;
+  }
+}
+
+@keyframes girdEvacFlow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@keyframes girdEvacBeacon {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+.leaflet-interactive.gird-evac-route-halo,
+path.gird-evac-route-halo {
+  animation: girdEvacPulse 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.55));
+}
+
+.leaflet-interactive.gird-evac-route-flow,
+path.gird-evac-route-flow {
+  animation: girdEvacFlow 1.05s linear infinite;
+}
+
+.gird-evac-arrow-pulse > div {
+  animation: girdEvacBeacon 1.6s ease-in-out infinite;
+}
+
+/* Soft pulse animation for Red ('Roja') emergency alert cards */
+@keyframes girdRedAlertSoftPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.32);
+    border-color: rgba(239, 68, 68, 0.72);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(220, 38, 38, 0);
+    border-color: rgba(220, 38, 38, 1);
+  }
+}
+
+.gird-alert-rojo-pulse {
+  animation: girdRedAlertSoftPulse 2s ease-in-out infinite;
+}
+
+/* Dynamic seismic wave ripples for SeismicWaveWidget, Top M2.5+ Banner & Leaflet epicenter markers */
+@keyframes girdSeismicWave {
+  0% {
+    transform: scale(0.22);
+    opacity: 0.92;
+  }
+  70% {
+    opacity: 0.34;
+  }
+  100% {
+    transform: scale(2.55);
+    opacity: 0;
+  }
+}
+
+@keyframes girdTopSeismicBar {
+  0%, 100% {
+    transform: scaleY(0.24);
+    opacity: 0.45;
+  }
+  25% {
+    transform: scaleY(0.95);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleY(0.38);
+    opacity: 0.65;
+  }
+  75% {
+    transform: scaleY(0.78);
+    opacity: 0.9;
+  }
+}
+
+@keyframes girdTopSeismicSweep {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(320%);
+    opacity: 0;
+  }
+}
+
+.gird-seismic-ring-1 {
+  animation: girdSeismicWave var(--wave-duration, 2.4s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.gird-seismic-ring-2 {
+  animation: girdSeismicWave var(--wave-duration, 2.4s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: calc(var(--wave-duration, 2.4s) * 0.33);
+}
+.gird-seismic-ring-3 {
+  animation: girdSeismicWave var(--wave-duration, 2.4s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: calc(var(--wave-duration, 2.4s) * 0.66);
+}
+
+.gird-top-wave-bar {
+  transform-origin: center;
+  animation: girdTopSeismicBar var(--bar-duration, 1.3s) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.gird-top-wave-sweep {
+  animation: girdTopSeismicSweep var(--sweep-duration, 2.4s) linear infinite;
+}
+
+.gird-map-quake-wave,
+.gird-map-quake-marker-icon {
+  pointer-events: none !important;
+  background: transparent;
+  border: none;
+}
+
+.gird-map-quake-core {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+.gird-map-quake-wave-ring {
+  transform-origin: center;
+  animation: girdSeismicWave var(--wave-duration, 2.4s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.gird-map-quake-wave-ring-delayed {
+  transform-origin: center;
+  animation: girdSeismicWave var(--wave-duration, 2.4s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: calc(var(--wave-duration, 2.4s) * 0.33);
+}
+.gird-map-quake-wave-ring-outer {
+  transform-origin: center;
+  animation: girdSeismicWave var(--wave-duration, 2.4s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: calc(var(--wave-duration, 2.4s) * 0.66);
+}
+
+/* Modo Emergencia Nocturno / Bajo Consumo (preserva visión nocturna y batería OLED) */
+html.night-emergency,
+html.night-emergency body {
+  background-color: #070203 !important;
+  color: #fecaca !important;
+}
+
+html.night-emergency .bg-white,
+html.night-emergency .bg-slate-50,
+html.night-emergency .bg-slate-100 {
+  background-color: #130406 !important;
+  color: #fecaca !important;
+}
+
+html.night-emergency .border-slate-200,
+html.night-emergency .border-slate-100 {
+  border-color: #450a0a !important;
+}
+
+html.night-emergency .text-slate-900,
+html.night-emergency .text-slate-800,
+html.night-emergency .text-slate-700 {
+  color: #fecaca !important;
+}
+
+html.night-emergency .text-slate-600,
+html.night-emergency .text-slate-500 {
+  color: #fca5a5 !important;
+}
+
+html.night-emergency .leaflet-tile-pane {
+  filter: brightness(0.45) contrast(1.15) sepia(1) hue-rotate(-45deg) saturate(1.8);
+}
+
+@media print {
+  aside,
+  header,
+  nav {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
+
