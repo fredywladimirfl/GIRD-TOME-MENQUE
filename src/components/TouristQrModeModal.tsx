@@ -44,6 +44,7 @@ export const TouristQrModeModal: React.FC<TouristQrModeModalProps> = ({
   const [gpsStatus, setGpsStatus] = useState('');
   const [qrMap, setQrMap] = useState<Record<string, string>>({});
   const [copiedSpotId, setCopiedSpotId] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState('');
 
   useEffect(() => {
     if (initialSpotId && TOURIST_BEACH_SPOTS.some((s) => s.id === initialSpotId)) {
@@ -54,6 +55,22 @@ export const TouristQrModeModal: React.FC<TouristQrModeModalProps> = ({
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -149,15 +166,17 @@ export const TouristQrModeModal: React.FC<TouristQrModeModalProps> = ({
     try {
       await navigator.clipboard.writeText(buildSpotUrl(spotId));
       setCopiedSpotId(spotId);
+      setCopyError('');
       window.setTimeout(() => setCopiedSpotId(null), 2500);
     } catch {
-      // Ignore clipboard failures
+      setCopyError('No se pudo copiar el enlace. Mantén presionado el botón o descarga el QR.');
+      window.setTimeout(() => setCopyError(''), 4000);
     }
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 sm:p-5 backdrop-blur-xs overflow-y-auto"
+      className="tourist-qr-modal fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 sm:p-5 backdrop-blur-xs overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="tourist-qr-modal-title"
@@ -189,10 +208,17 @@ export const TouristQrModeModal: React.FC<TouristQrModeModalProps> = ({
         </div>
 
         {/* Mode Tabs */}
-        <div className="flex border-b border-slate-200 bg-slate-50 px-5 pt-2.5 gap-2 dark:border-slate-800 dark:bg-slate-950">
+        <div
+          className="flex border-b border-slate-200 bg-slate-50 px-5 pt-2.5 gap-2 dark:border-slate-800 dark:bg-slate-950"
+          role="tablist"
+          aria-label="Secciones de evacuación rápida"
+        >
           <button
             type="button"
             onClick={() => setActiveTab('veraneante')}
+            role="tab"
+            aria-selected={activeTab === 'veraneante'}
+            aria-controls="tourist-qr-panel"
             className={`px-3.5 py-2 text-xs font-bold border-b-2 transition-colors min-h-[40px] ${
               activeTab === 'veraneante'
                 ? 'border-sky-600 text-sky-700 dark:text-sky-400'
@@ -204,6 +230,9 @@ export const TouristQrModeModal: React.FC<TouristQrModeModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('carteles')}
+            role="tab"
+            aria-selected={activeTab === 'carteles'}
+            aria-controls="tourist-qr-panel"
             className={`px-3.5 py-2 text-xs font-bold border-b-2 transition-colors min-h-[40px] ${
               activeTab === 'carteles'
                 ? 'border-sky-600 text-sky-700 dark:text-sky-400'
@@ -215,7 +244,7 @@ export const TouristQrModeModal: React.FC<TouristQrModeModalProps> = ({
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-5 overflow-y-auto space-y-5 flex-1">
+        <div id="tourist-qr-panel" role="tabpanel" className="p-5 overflow-y-auto space-y-5 flex-1">
           {activeTab === 'veraneante' ? (
             <>
               {/* Bilingual Urgent Banner */}
@@ -270,7 +299,7 @@ export const TouristQrModeModal: React.FC<TouristQrModeModalProps> = ({
               </div>
 
               {gpsStatus && (
-                <p className="text-xs font-medium text-sky-700 dark:text-sky-400">{gpsStatus}</p>
+                <p role="status" aria-live="polite" className="text-xs font-medium text-sky-700 dark:text-sky-400">{gpsStatus}</p>
               )}
 
               {/* Nearest Safe Zone Guidance Card */}
@@ -353,45 +382,55 @@ export const TouristQrModeModal: React.FC<TouristQrModeModalProps> = ({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {copyError && (
+                <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+                  {copyError}
+                </p>
+              )}
+
+              <div className="qr-poster-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {TOURIST_BEACH_SPOTS.map((spot) => {
                   const qrSrc = qrMap[spot.id];
                   const safeZone = SAFE_ZONES.find((z) => z.id === spot.nearestSafeZoneId);
                   return (
                     <div
                       key={spot.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col justify-between gap-3 dark:border-slate-800 dark:bg-slate-950"
+                      className="qr-poster rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col justify-between gap-3 dark:border-slate-800 dark:bg-slate-950"
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wide text-sky-700 dark:text-sky-400">
-                            {spot.sector}
-                          </span>
-                          <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                            ~{spot.walkingMinutes} min
-                          </span>
-                        </div>
-                        <div className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
-                          {spot.name}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          Destino: {safeZone?.name || 'Zona Segura +30 m'}
+                      <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 dark:border-red-900 dark:bg-red-950/40">
+                        <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] text-red-800 dark:text-red-300">
+                          <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                          Evacuación Tsunami
                         </div>
                       </div>
 
-                      <div className="flex justify-center rounded-lg bg-white p-2.5 border border-slate-200">
+                      <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900">
                         {qrSrc ? (
                           <img
                             src={qrSrc}
                             alt={`Código QR Evacuación ${spot.name}`}
                             referrerPolicy="no-referrer"
-                            className="h-36 w-36 object-contain"
+                            className="h-32 w-32 shrink-0 object-contain"
                           />
                         ) : (
-                          <div className="h-36 w-36 flex items-center justify-center text-xs text-slate-400">
-                            Generando QR...
+                          <div className="h-32 w-32 shrink-0 flex items-center justify-center text-xs text-slate-400" role="status">
+                            Generando QR…
                           </div>
                         )}
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="text-[11px] font-black uppercase tracking-wide text-sky-700 dark:text-sky-400">
+                            {spot.sector}
+                          </div>
+                          <div className="text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
+                            {spot.name}
+                          </div>
+                          <div className="text-xs leading-snug text-slate-600 dark:text-slate-300">
+                            Dirígete a pie sobre los <strong>30 msnm</strong>
+                          </div>
+                          <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                            {safeZone?.name || 'Zona Segura'}
+                          </div>
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-3 gap-1.5 text-[11px]">
