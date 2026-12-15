@@ -335,5 +335,46 @@ html.night-emergency .leaflet-tile-pane {
     padding: 0 !important;
     margin: 0 !important;
   }
+  .tourist-qr-modal {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  .tourist-qr-modal > div {
+    max-height: none !important;
+    height: auto !important;
+    width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .tourist-qr-modal > div > div:not(.p-5) {
+    display: none !important;
+  }
+  .tourist-qr-modal [role="tabpanel"] {
+    overflow: visible !important;
+  }
+  .tourist-qr-modal [role="tabpanel"] > div > div:first-child,
+  .tourist-qr-modal [role="tabpanel"] .grid + * {
+    display: none !important;
+  }
+  .tourist-qr-modal .qr-poster-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8mm !important;
+  }
+  .tourist-qr-modal .qr-poster {
+    break-inside: avoid;
+    border: 2px solid #0f172a !important;
+    background: #fff !important;
+  }
+  .tourist-qr-modal .qr-poster button,
+  .tourist-qr-modal .qr-poster a {
+    display: none !important;
+  }
 }
 
